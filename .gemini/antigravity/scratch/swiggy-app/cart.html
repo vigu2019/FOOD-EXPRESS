@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - FoodExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    🍔 FoodExpress
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="orders.html" class="nav-link">Orders</a>
+                    <a href="profile.html" class="nav-link">Profile</a>
+                    <a href="signin.html" class="nav-link">👤 Sign In</a>
+                    <a href="cart.html" class="nav-link active">
+                        🛒 Cart
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Cart Content -->
+    <section class="section">
+        <div class="cart-container">
+            <h1 class="section-title">Your Cart</h1>
+
+            <div id="cart-content">
+                <!-- Cart items will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCart();
+            updateCartBadge();
+        });
+
+        function renderCart() {
+            const cart = getCart();
+            const cartContent = document.getElementById('cart-content');
+
+            if (cart.length === 0) {
+                cartContent.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🛒</div>
+            <h2>Your cart is empty</h2>
+            <p>Add items from restaurants to get started</p>
+            <a href="index.html" class="btn btn-primary mt-lg">Browse Restaurants</a>
+          </div>
+        `;
+                return;
+            }
+
+            const itemTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const deliveryFee = itemTotal > 0 ? 40 : 0;
+            const gst = Math.round(itemTotal * 0.05);
+
+            // Check for applied coupon
+            const appliedCoupon = getAppliedCoupon();
+            const discount = appliedCoupon ? appliedCoupon.discount : 0;
+            const total = itemTotal + deliveryFee + gst - discount;
+
+            cartContent.innerHTML = `
+        <div class="cart-items">
+          <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">Items</h3>
+          ${cart.map(item => `
+            <div class="cart-item">
+              <div class="${item.veg ? 'veg-indicator' : 'non-veg-indicator'}"></div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-price">₹${item.price} each</div>
+              </div>
+              <div class="quantity-control">
+                <button class="quantity-btn" onclick="updateCartQuantity(${item.id}, ${item.quantity - 1})">−</button>
+                <span class="quantity">${item.quantity}</span>
+                <button class="quantity-btn" onclick="updateCartQuantity(${item.id}, ${item.quantity + 1})">+</button>
+              </div>
+              <div style="font-weight: 700; min-width: 80px; text-align: right;">₹${item.price * item.quantity}</div>
+            </div>
+          `).join('')}
+        </div>
+        
+        <!-- Coupon Section -->
+        <div class="coupon-section">
+          <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">🎁 Apply Coupon</h3>
+          ${appliedCoupon ? `
+            <div style="background: rgba(72, 196, 121, 0.1); border: 2px solid var(--success); border-radius: 12px; padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div style="font-weight: 700; color: var(--success); font-size: 1.1rem;">${appliedCoupon.code}</div>
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">You saved ₹${appliedCoupon.discount}!</div>
+              </div>
+              <button class="btn btn-outline btn-small" onclick="removeCoupon()">Remove</button>
+            </div>
+          ` : `
+            <div class="coupon-input-group">
+              <input type="text" class="form-input" id="coupon-code" placeholder="Enter coupon code" style="text-transform: uppercase;">
+              <button class="btn btn-primary" onclick="handleApplyCoupon()">Apply</button>
+            </div>
+            <div class="coupon-list">
+              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">Available Coupons:</p>
+              ${availableCoupons.map(coupon => `
+                <div class="coupon-item">
+                  <div>
+                    <div class="coupon-code">${coupon.code}</div>
+                    <div class="coupon-desc">${coupon.description}</div>
+                  </div>
+                  <button class="btn btn-outline btn-small" onclick="document.getElementById('coupon-code').value='${coupon.code}'; handleApplyCoupon();">Apply</button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+        
+        <div class="bill-details">
+          <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">Bill Details</h3>
+          <div class="bill-row">
+            <span>Item Total</span>
+            <span>₹${itemTotal}</span>
+          </div>
+          <div class="bill-row">
+            <span>Delivery Fee</span>
+            <span>₹${deliveryFee}</span>
+          </div>
+          <div class="bill-row">
+            <span>GST (5%)</span>
+            <span>₹${gst}</span>
+          </div>
+          ${discount > 0 ? `
+          <div class="bill-row" style="color: var(--success);">
+            <span>Coupon Discount</span>
+            <span>-₹${discount}</span>
+          </div>
+          ` : ''}
+          <div class="bill-row total">
+            <span>Total</span>
+            <span>₹${total}</span>
+          </div>
+          
+          <button class="btn btn-primary checkout-btn" onclick="placeOrder()">
+            Place Order • ₹${total}
+          </button>
+        </div>
+        
+        <div style="background: var(--bg-card); border-radius: 16px; padding: 1.5rem; margin-top: 1.5rem; box-shadow: var(--shadow-sm);">
+          <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">Delivery Address</h3>
+          <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">📍 Home</p>
+          <p style="color: var(--text-secondary);">123 Main Street, Apartment 4B, New Delhi - 110001</p>
+          <button class="btn btn-outline btn-small" style="margin-top: 1rem;">Change Address</button>
+        </div>
+        
+        <div style="background: var(--bg-card); border-radius: 16px; padding: 1.5rem; margin-top: 1.5rem; box-shadow: var(--shadow-sm);">
+          <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">Payment Method</h3>
+          <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button class="btn btn-secondary btn-small">💳 Card</button>
+            <button class="btn btn-secondary btn-small">📱 UPI</button>
+            <button class="btn btn-secondary btn-small">💵 Cash on Delivery</button>
+          </div>
+        </div>
+      `;
+        }
+
+        function handleApplyCoupon() {
+            const code = document.getElementById('coupon-code').value.trim();
+            if (!code) {
+                showNotification('Error', 'Please enter a coupon code', 'error');
+                return;
+            }
+
+            const cart = getCart();
+            const itemTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const result = applyCoupon(code, itemTotal);
+
+            if (result.success) {
+                saveAppliedCoupon({ code: code.toUpperCase(), discount: result.discount });
+                showNotification('Success', result.message, 'success');
+                renderCart();
+            } else {
+                showNotification('Error', result.message, 'error');
+            }
+        }
+
+        function removeCoupon() {
+            clearAppliedCoupon();
+            showNotification('Info', 'Coupon removed', 'info');
+            renderCart();
+        }
+
+        function updateCartQuantity(itemId, newQuantity) {
+            const cart = getCart();
+            if (newQuantity === 0) {
+                const filtered = cart.filter(item => item.id !== itemId);
+                saveCart(filtered);
+            } else {
+                const item = cart.find(i => i.id === itemId);
+                if (item) {
+                    item.quantity = newQuantity;
+                    saveCart(cart);
+                }
+            }
+            renderCart();
+            updateCartBadge();
+        }
+
+        function placeOrder() {
+            const cart = getCart();
+            if (cart.length === 0) return;
+
+            const orders = getOrders();
+            const appliedCoupon = getAppliedCoupon();
+            const discount = appliedCoupon ? appliedCoupon.discount : 0;
+
+            const newOrder = {
+                id: Date.now(),
+                items: cart,
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) + 40 + Math.round(cart.reduce((sum, item) => sum + (item.price * item.quantity), 0) * 0.05) - discount,
+                status: 'in-progress',
+                date: new Date().toISOString(),
+                restaurant: 'Mixed Items'
+            };
+
+            orders.unshift(newOrder);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            // Clear cart and coupon
+            saveCart([]);
+            clearAppliedCoupon();
+
+            alert('🎉 Order placed successfully!');
+            window.location.href = 'orders.html';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Menu - FoodExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    🍔 FoodExpress
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="orders.html" class="nav-link">Orders</a>
+                    <a href="profile.html" class="nav-link">Profile</a>
+                    <a href="cart.html" class="nav-link">
+                        🛒 Cart
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Restaurant Header -->
+    <section class="section">
+        <div class="container">
+            <div id="restaurant-header"></div>
+        </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="section">
+        <div class="container">
+            <div id="menu-container"></div>
+        </div>
+    </section>
+
+    <!-- Sticky Cart Footer -->
+    <div class="sticky-cart" id="sticky-cart">
+        <div class="sticky-cart-content">
+            <div class="cart-summary">
+                <span class="cart-count" id="sticky-cart-count">0 items</span>
+                <span id="sticky-cart-total">₹0</span>
+            </div>
+            <button class="btn btn-primary" onclick="window.location.href='cart.html'">
+                View Cart →
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const restaurantId = parseInt(urlParams.get('id'));
+
+            const restaurant = restaurants.find(r => r.id === restaurantId);
+            if (!restaurant) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            // Render restaurant header
+            const headerEl = document.getElementById('restaurant-header');
+            headerEl.innerHTML = 
+        <div style="background: ${restaurant.gradient}; padding: 2rem; border-radius: 16px; color: white; margin-bottom: 2rem;">
+          <div style="font-size: 64px; margin-bottom: 1rem;">${restaurant.emoji}</div>
+          <h1 style="font-size: 2rem; margin-bottom: 0.5rem;">${restaurant.name}</h1>
+          <p style="font-size: 1rem; opacity: 0.9; margin-bottom: 1rem;">${restaurant.cuisine}</p>
+          <div style="display: flex; gap: 1.5rem; font-size: 0.9rem;">
+            <span>⭐ ${restaurant.rating}</span>
+            <span>🕐 ${restaurant.deliveryTime} mins</span>
+            <span>💰 ${restaurant.priceRange}</span>
+          </div>
+        </div>
+      ;
+
+            const menuContainer = document.getElementById('menu-container');
+            const menuByCategory = {};
+
+            menuItems.forEach(item => {
+                if (item.restaurantId === restaurantId) {
+                    if (!menuByCategory[item.category]) {
+                        menuByCategory[item.category] = [];
+                    }
+                    menuByCategory[item.category].push(item);
+                }
+            });
+
+            menuContainer.innerHTML = Object.entries(menuByCategory).map(([category, items]) => `
+        <div class="menu-section">
+          <h2 class="menu-category">${category}</h2>
+          <div class="menu-items">
+            ${items.map(item => renderMenuItem(item)).join('')}
+          </div>
+        </div>
+      `).join('');
+
+            updateCartBadge();
+            updateStickyCart();
+        });
+
+        function renderMenuItem(item) {
+            const cart = getCart();
+            const cartItem = cart.find(c => c.id === item.id);
+            const quantity = cartItem ? cartItem.quantity : 0;
+
+            return `
+        <div class="menu-item">
+          <div class="menu-item-info">
+            <div class="menu-item-header">
+              <div class="${item.veg ? 'veg-indicator' : 'non-veg-indicator'}"></div>
+              <h3 class="menu-item-name">${item.name}</h3>
+            </div>
+            <p class="menu-item-description">${item.description}</p>
+            <p class="menu-item-price">₹${item.price}</p>
+          </div>
+          <div class="menu-item-image" style="background: ${item.gradient}">
+            ${item.emoji}
+            <div class="add-btn-wrapper">
+              ${quantity === 0 ? `
+                <button class="add-btn" onclick="addToCart(${item.id})">Add</button>
+              ` : `
+                <div class="quantity-control">
+                  <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${quantity - 1})">−</button>
+                  <span class="quantity">${quantity}</span>
+                  <button class="quantity-btn" onclick="updateQuantity(${item.id}, ${quantity + 1})">+</button>
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+        }
+
+        function addToCart(itemId) {
+            const item = menuItems.find(i => i.id === itemId);
+            const cart = getCart();
+            cart.push({ ...item, quantity: 1 });
+            saveCart(cart);
+            location.reload();
+        }
+
+        function updateQuantity(itemId, newQuantity) {
+            const cart = getCart();
+            if (newQuantity === 0) {
+                const filtered = cart.filter(item => item.id !== itemId);
+                saveCart(filtered);
+            } else {
+                const item = cart.find(i => i.id === itemId);
+                if (item) {
+                    item.quantity = newQuantity;
+                    saveCart(cart);
+                }
+            }
+            location.reload();
+        }
+
+        function updateStickyCart() {
+            const cart = getCart();
+            const stickyCart = document.getElementById('sticky-cart');
+
+            if (cart.length > 0) {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+                document.getElementById('sticky-cart-count').textContent = `${itemCount} item${itemCount > 1 ? 's' : ''}`;
+                document.getElementById('sticky-cart-total').textContent = `₹${total}`;
+                stickyCart.classList.add('visible');
+            } else {
+                stickyCart.classList.remove('visible');
+            }
+        }
+    </script>
+</body>
+
+</html>

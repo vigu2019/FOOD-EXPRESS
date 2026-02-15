@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders - FoodExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    🍔 FoodExpress
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="orders.html" class="nav-link active">Orders</a>
+                    <a href="profile.html" class="nav-link">Profile</a>
+                    <a href="cart.html" class="nav-link">
+                        🛒 Cart
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Orders -->
+    <section class="section">
+        <div class="container">
+            <h1 class="section-title">My Orders</h1>
+            <div id="orders-container"></div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderOrders();
+            updateCartBadge();
+        });
+
+        function renderOrders() {
+            const orders = getOrders();
+            const ordersContainer = document.getElementById('orders-container');
+
+            if (orders.length === 0) {
+                ordersContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h2>No orders yet</h2>
+            <p>Start ordering from your favorite restaurants</p>
+            <a href="index.html" class="btn btn-primary mt-lg">Browse Restaurants</a>
+          </div>
+        `;
+                return;
+            }
+
+            ordersContainer.innerHTML = orders.map(order => {
+                const date = new Date(order.date);
+                const statusClass = order.status.replace(' ', '-');
+                const statusText = order.status === 'in-progress' ? 'In Progress' :
+                    order.status === 'delivered' ? 'Delivered' : 'Cancelled';
+
+                return `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-restaurant">${order.restaurant}</div>
+                <div class="order-date">${date.toLocaleDateString()} at ${date.toLocaleTimeString()}</div>
+              </div>
+              <div class="order-status ${statusClass}">${statusText}</div>
+            </div>
+            
+            <div class="order-items">
+              ${order.items.map(item => `
+                <div class="order-item">${item.quantity}x ${item.name}</div>
+              `).join('')}
+            </div>
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+              <div class="order-total">Total: ₹${order.total}</div>
+              <div style="display: flex; gap: 0.5rem;">
+                ${order.status === 'in-progress' ? `
+                  <button class="btn btn-outline btn-small" onclick="trackOrder(${order.id})">Track Order</button>
+                ` : ''}
+                <button class="btn btn-primary btn-small" onclick="reorder(${order.id})">Reorder</button>
+              </div>
+            </div>
+          </div>
+        `;
+            }).join('');
+        }
+
+        function trackOrder(orderId) {
+            alert('🚚 Your order is on the way!\n\nEstimated delivery: 25-30 minutes\nDelivery partner: Rahul Kumar\n📞 +91 98765 43210');
+        }
+
+        function reorder(orderId) {
+            const orders = getOrders();
+            const order = orders.find(o => o.id === orderId);
+
+            if (order) {
+                const cart = getCart();
+                order.items.forEach(item => {
+                    const existingItem = cart.find(c => c.id === item.id);
+                    if (existingItem) {
+                        existingItem.quantity += item.quantity;
+                    } else {
+                        cart.push({ ...item });
+                    }
+                });
+                saveCart(cart);
+                alert('✅ Items added to cart!');
+                window.location.href = 'cart.html';
+            }
+        }
+    </script>
+</body>
+
+</html>
