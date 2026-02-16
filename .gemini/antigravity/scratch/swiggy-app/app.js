@@ -64,35 +64,14 @@ const restaurants = [
 ];
 
 // Menu Items Data
-// Generate menus for all restaurants dynamically
+// Load menus from menus.js
 let menuItems = [];
 
-// Function to generate menu items
+// Function to initialize menu items
 function initializeMenus() {
-  const categories = ['Recommended', 'Main Course', 'Starters', 'Desserts', 'Beverages'];
-  const vegItems = [
-    { name: 'Paneer Tikka', emoji: '🧀', price: 249 }, { name: 'Veg Biryani', emoji: '🍛', price: 199 },
-    { name: 'Mushroom Pizza', emoji: '🍕', price: 299 }, { name: 'Veggie Burger', emoji: '🍔', price: 149 },
-    { name: 'Spring Rolls', emoji: '🥢', price: 159 }, { name: 'Falafel Wrap', emoji: '🌯', price: 179 },
-    { name: 'Margherita Pizza', emoji: '🍕', price: 279 }, { name: 'Veg Noodles', emoji: '🍜', price: 189 }
-  ];
-  const nonVegItems = [
-    { name: 'Chicken Tikka', emoji: '🍗', price: 299 }, { name: 'Chicken Biryani', emoji: '🍛', price: 349 },
-    { name: 'Pepperoni Pizza', emoji: '🍕', price: 399 }, { name: 'Beef Burger', emoji: '🍔', price: 229 },
-    { name: 'Chicken Wings', emoji: '🍗', price: 249 }, { name: 'Fish Tacos', emoji: '🌮', price: 279 }
-  ];
-
-  let menuId = 1000;
-  for (let restId = 1; restId <= 60; restId++) {
-    for (let i = 0; i < 6; i++) {
-      const isVeg = Math.random() > 0.4;
-      const item = (isVeg ? vegItems : nonVegItems)[Math.floor(Math.random() * (isVeg ? vegItems : nonVegItems).length)];
-      menuItems.push({
-        id: menuId++, restaurantId: restId, category: i < 2 ? 'Recommended' : categories[Math.floor(Math.random() * categories.length)],
-        name: item.name, description: `Delicious ${item.name.toLowerCase()}`, price: item.price + Math.floor(Math.random() * 100),
-        veg: isVeg, emoji: item.emoji, gradient: `linear-gradient(135deg, hsl(${Math.random() * 360}, 70%, 60%), hsl(${Math.random() * 360}, 70%, 70%))`
-      });
-    }
+  // Load restaurant-specific menus from menus.js
+  if (typeof generateMenusForAllRestaurants === 'function') {
+    menuItems = generateMenusForAllRestaurants();
   }
 }
 
