@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - FoodExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    🍔 FoodExpress
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="offers.html" class="nav-link">Offers</a>
+                    <a href="orders.html" class="nav-link">Orders</a>
+                    <a href="profile.html" class="nav-link">Profile</a>
+                    <a href="settings.html" class="nav-link active">⚙️ Settings</a>
+                    <a href="cart.html" class="nav-link">
+                        🛒 Cart
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Settings Section -->
+    <section class="section">
+        <div class="settings-container">
+            <h1 class="section-title">⚙️ Settings</h1>
+
+            <!-- Notifications Settings -->
+            <div class="settings-section animate-slide-in">
+                <h2 class="settings-section-title">🔔 Notifications</h2>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Order Updates</div>
+                        <div class="settings-item-description">Get notified about your order status</div>
+                    </div>
+                    <div class="toggle-switch" id="toggle-order-updates"
+                        onclick="toggleSetting('notifications', 'orderUpdates')"></div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Offers & Promotions</div>
+                        <div class="settings-item-description">Receive exclusive deals and discounts</div>
+                    </div>
+                    <div class="toggle-switch" id="toggle-offers" onclick="toggleSetting('notifications', 'offers')">
+                    </div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Recommendations</div>
+                        <div class="settings-item-description">Get personalized restaurant suggestions</div>
+                    </div>
+                    <div class="toggle-switch" id="toggle-recommendations"
+                        onclick="toggleSetting('notifications', 'recommendations')"></div>
+                </div>
+            </div>
+
+            <!-- Privacy Settings -->
+            <div class="settings-section animate-slide-in">
+                <h2 class="settings-section-title">🔒 Privacy</h2>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Data Sharing</div>
+                        <div class="settings-item-description">Share data with partners for better experience</div>
+                    </div>
+                    <div class="toggle-switch" id="toggle-data-sharing"
+                        onclick="toggleSetting('privacy', 'dataSharing')"></div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Personalized Ads</div>
+                        <div class="settings-item-description">Show ads based on your preferences</div>
+                    </div>
+                    <div class="toggle-switch" id="toggle-personalized-ads"
+                        onclick="toggleSetting('privacy', 'personalizedAds')"></div>
+                </div>
+            </div>
+
+            <!-- Preferences Settings -->
+            <div class="settings-section animate-slide-in">
+                <h2 class="settings-section-title">🎨 Preferences</h2>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Vegetarian Only</div>
+                        <div class="settings-item-description">Show only vegetarian restaurants and items</div>
+                    </div>
+                    <div class="toggle-switch" id="toggle-veg-only" onclick="toggleSetting('preferences', 'vegOnly')">
+                    </div>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Language</div>
+                        <div class="settings-item-description">Choose your preferred language</div>
+                    </div>
+                    <select class="form-input" id="language-select" onchange="updateLanguage(this.value)"
+                        style="width: 150px;">
+                        <option value="en">English</option>
+                        <option value="hi">हिंदी</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="te">తెలుగు</option>
+                    </select>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Theme</div>
+                        <div class="settings-item-description">Choose your preferred theme</div>
+                    </div>
+                    <select class="form-input" id="theme-select" onchange="updateTheme(this.value)"
+                        style="width: 150px;">
+                        <option value="auto">Auto</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="settings-section animate-slide-in">
+                <h2 class="settings-section-title">👤 Account</h2>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Sign Out</div>
+                        <div class="settings-item-description">Sign out from your account</div>
+                    </div>
+                    <button class="btn btn-secondary btn-small" onclick="logout()">Sign Out</button>
+                </div>
+
+                <div class="settings-item">
+                    <div class="settings-item-info">
+                        <div class="settings-item-label">Delete Account</div>
+                        <div class="settings-item-description">Permanently delete your account and data</div>
+                    </div>
+                    <button class="btn btn-secondary btn-small"
+                        style="background: rgba(226, 55, 68, 0.1); color: var(--error);"
+                        onclick="deleteAccount()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        let settings = {};
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSettings();
+            updateCartBadge();
+
+            // Apply current theme
+            const settings = getUserSettings();
+            applyTheme(settings.preferences.theme);
+        });
+
+        function loadSettings() {
+            settings = getUserSettings();
+
+            // Update toggles
+            updateToggle('toggle-order-updates', settings.notifications.orderUpdates);
+            updateToggle('toggle-offers', settings.notifications.offers);
+            updateToggle('toggle-recommendations', settings.notifications.recommendations);
+            updateToggle('toggle-data-sharing', settings.privacy.dataSharing);
+            updateToggle('toggle-personalized-ads', settings.privacy.personalizedAds);
+            updateToggle('toggle-veg-only', settings.preferences.vegOnly);
+
+            // Update selects
+            document.getElementById('language-select').value = settings.preferences.language;
+            document.getElementById('theme-select').value = settings.preferences.theme;
+        }
+
+        function updateToggle(id, isActive) {
+            const toggle = document.getElementById(id);
+            if (isActive) {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+        }
+
+        function toggleSetting(category, setting) {
+            settings[category][setting] = !settings[category][setting];
+            updateUserSettings(settings);
+
+            const toggleId = `toggle-${setting.replace(/([A-Z])/g, '-$1').toLowerCase()}`;
+            updateToggle(toggleId, settings[category][setting]);
+
+            showNotification('Success', 'Setting updated successfully', 'success');
+        }
+
+        function updateLanguage(language) {
+            settings.preferences.language = language;
+            updateUserSettings(settings);
+            showNotification('Success', 'Language updated successfully', 'success');
+        }
+
+        function updateTheme(theme) {
+            settings.preferences.theme = theme;
+            updateUserSettings(settings);
+            applyTheme(theme);
+            showNotification('Success', 'Theme updated successfully', 'success');
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                const user = getCurrentUser();
+                if (user) {
+                    // Remove user from users array
+                    let users = getUsers();
+                    users = users.filter(u => u.id !== user.id);
+                    localStorage.setItem('users', JSON.stringify(users));
+
+                    // Clear current user
+                    localStorage.removeItem('currentUser');
+                    localStorage.removeItem('userSettings');
+
+                    showNotification('Success', 'Account deleted successfully', 'success');
+
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showNotification('Error', 'No user logged in', 'error');
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

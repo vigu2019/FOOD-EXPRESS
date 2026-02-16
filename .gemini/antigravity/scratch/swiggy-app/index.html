@@ -24,7 +24,7 @@
                     <a href="index.html" class="nav-link active">Home</a>
                     <a href="orders.html" class="nav-link">Orders</a>
                     <a href="profile.html" class="nav-link">Profile</a>
-                    <a href="signin.html" class="nav-link">👤 Sign In</a>
+                    <a href="settings.html" class="nav-link">⚙️ Settings</a>
                     <a href="cart.html" class="nav-link">
                         🛒 Cart
                         <span class="cart-badge" id="cart-badge">0</span>
@@ -75,75 +75,55 @@
 
     <script src="app.js"></script>
     <script>
+        function renderRestaurants(restaurantsList) {
+            const grid = document.getElementById('restaurant-grid'); // Corrected ID to 'restaurant-grid'
+            grid.innerHTML = restaurantsList.map(restaurant => `
+                <div class="restaurant-card" onclick="window.location.href='restaurant.html?id=${restaurant.id}'">
+                    <div class="restaurant-image" style="background: ${restaurant.gradient}">
+                        ${restaurant.emoji}
+                        ${restaurant.offer ? `<div class="offer-badge">${restaurant.offer}</div>` : ''}
+                    </div>
+                    <div class="restaurant-info">
+                        <h3 class="restaurant-name">${restaurant.name}</h3>
+                        <p class="restaurant-cuisine">${restaurant.cuisine}</p>
+                        <div class="restaurant-meta">
+                            <span class="rating">⭐ ${restaurant.rating}</span>
+                            <span class="delivery-time">🕐 ${restaurant.deliveryTime} mins</span>
+                            <span>💰 ${restaurant.priceRange}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         // Initialize homepage
         document.addEventListener('DOMContentLoaded', () => {
-            renderRestaurants();
+            renderRestaurants(getFilteredRestaurants()); // Initial render with all restaurants
             updateCartBadge();
 
             // Search functionality
             const searchInput = document.getElementById('search-input');
             searchInput.addEventListener('input', (e) => {
-                const query = e.target.value.toLowerCase();
-                renderRestaurants(query);
+                const searchQuery = e.target.value.toLowerCase();
+                const filteredRestaurants = getFilteredRestaurants().filter(r =>
+                    r.name.toLowerCase().includes(searchQuery) ||
+                    r.cuisine.toLowerCase().includes(searchQuery)
+                );
+                renderRestaurants(filteredRestaurants);
             });
 
             // Filter functionality
             const filterChips = document.querySelectorAll('.filter-chip');
             filterChips.forEach(chip => {
                 chip.addEventListener('click', () => {
-                    filterChips.forEach(c => c.classList.remove('active'));
-                    chip.classList.add('active');
-
-                    const filter = chip.dataset.filter;
-                    renderRestaurants('', filter);
+                    renderRestaurants(getFilteredRestaurants());
                 });
             });
+
+            // Apply theme on load
+            const settings = getUserSettings();
+            applyTheme(settings.preferences.theme);
         });
-
-        function renderRestaurants(searchQuery = '', filter = 'all') {
-            const grid = document.getElementById('restaurant-grid');
-            let filteredRestaurants = [...restaurants];
-
-            // Apply search
-            if (searchQuery) {
-                filteredRestaurants = filteredRestaurants.filter(r =>
-                    r.name.toLowerCase().includes(searchQuery) ||
-                    r.cuisine.toLowerCase().includes(searchQuery)
-                );
-            }
-
-            // Apply filters
-            if (filter !== 'all') {
-                filteredRestaurants = filteredRestaurants.filter(r => {
-                    switch (filter) {
-                        case 'fast-delivery': return r.deliveryTime <= 30;
-                        case 'rating': return r.rating >= 4.0;
-                        case 'pure-veg': return r.veg;
-                        case 'offers': return r.offer;
-                        case 'new': return r.new;
-                        default: return true;
-                    }
-                });
-            }
-
-            grid.innerHTML = filteredRestaurants.map(restaurant => `
-        <div class="restaurant-card" onclick="window.location.href='restaurant.html?id=${restaurant.id}'">
-          <div class="restaurant-image" style="background: ${restaurant.gradient}">
-            ${restaurant.emoji}
-            ${restaurant.offer ? `<div class="offer-badge">${restaurant.offer}</div>` : ''}
-          </div>
-          <div class="restaurant-info">
-            <h3 class="restaurant-name">${restaurant.name}</h3>
-            <p class="restaurant-cuisine">${restaurant.cuisine}</p>
-            <div class="restaurant-meta">
-              <span class="rating">⭐ ${restaurant.rating}</span>
-              <span class="delivery-time">🕐 ${restaurant.deliveryTime} mins</span>
-              <span>💰 ${restaurant.priceRange}</span>
-            </div>
-          </div>
-        </div>
-      `).join('');
-        }
     </script>
 </body>
 

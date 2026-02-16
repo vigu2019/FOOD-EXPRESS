@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offers - FoodExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    🍔 FoodExpress
+                </a>
+                <nav class="nav">
+                    <a href="index.html" class="nav-link">Home</a>
+                    <a href="offers.html" class="nav-link active">Offers</a>
+                    <a href="orders.html" class="nav-link">Orders</a>
+                    <a href="profile.html" class="nav-link">Profile</a>
+                    <a href="settings.html" class="nav-link">⚙️ Settings</a>
+                    <a href="cart.html" class="nav-link">
+                        🛒 Cart
+                        <span class="cart-badge" id="cart-badge">0</span>
+                    </a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>🎁 Amazing Offers</h1>
+                <p>Save big on your favorite restaurants</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Offers Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Available Offers</h2>
+            <div class="offers-grid" id="offers-grid">
+                <!-- Offers will be loaded here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            renderOffers();
+            updateCartBadge();
+        });
+
+        function renderOffers() {
+            const grid = document.getElementById('offers-grid');
+            const offers = getOffers();
+
+            if (offers.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎁</div>
+                        <h2>No offers available</h2>
+                        <p>Check back later for amazing deals!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = offers.map(offer => {
+                const timeLeft = getTimeLeft(offer.validUntil);
+                return `
+                    <div class="offer-card animate-slide-in" onclick="window.location.href='restaurant.html?id=${offer.id}'">
+                        <div class="offer-card-header" style="background: ${offer.gradient}">
+                            <div class="offer-percentage">${offer.offer}</div>
+                            <div class="offer-type">${offer.emoji} ${offer.cuisine.split(',')[0]}</div>
+                        </div>
+                        <div class="offer-card-body">
+                            <h3 class="offer-restaurant">${offer.restaurant}</h3>
+                            <p class="offer-description">${offer.description}</p>
+                            <div class="offer-details">
+                                <span class="offer-code">CODE: ${offer.code}</span>
+                                <span class="offer-timer">⏰ ${timeLeft}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getTimeLeft(validUntil) {
+            const now = new Date();
+            const end = new Date(validUntil);
+            const diff = end - now;
+
+            if (diff <= 0) return 'Expired';
+
+            const hours = Math.floor(diff / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+            if (hours > 24) {
+                const days = Math.floor(hours / 24);
+                return `${days}d left`;
+            }
+            return `${hours}h ${minutes}m left`;
+        }
+    </script>
+</body>
+
+</html>
