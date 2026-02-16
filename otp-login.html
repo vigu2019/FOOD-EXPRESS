@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Login - FoodExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="index.html" class="logo">
+                    🍔 FoodExpress
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- OTP Login Form -->
+    <section class="section">
+        <div class="otp-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>📱 Sign in with OTP</h1>
+                    <p>Enter your mobile number to receive OTP</p>
+                </div>
+
+                <!-- Mobile Number Step -->
+                <div id="mobile-step" class="auth-form">
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number</label>
+                        <input type="tel" id="mobile" class="form-input" placeholder="+91 98765 43210" required
+                            pattern="[0-9]{10}" maxlength="10">
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-full ripple" onclick="sendOTP()">
+                        Send OTP
+                    </button>
+                </div>
+
+                <!-- OTP Verification Step -->
+                <div id="otp-step" class="auth-form hidden">
+                    <p style="text-align: center; margin-bottom: var(--spacing-lg); color: var(--text-secondary);">
+                        OTP sent to <strong id="display-mobile"></strong>
+                    </p>
+
+                    <div class="otp-inputs">
+                        <input type="text" class="otp-input" maxlength="1" id="otp1" oninput="moveToNext(this, 'otp2')">
+                        <input type="text" class="otp-input" maxlength="1" id="otp2" oninput="moveToNext(this, 'otp3')">
+                        <input type="text" class="otp-input" maxlength="1" id="otp3" oninput="moveToNext(this, 'otp4')">
+                        <input type="text" class="otp-input" maxlength="1" id="otp4" oninput="moveToNext(this, 'otp5')">
+                        <input type="text" class="otp-input" maxlength="1" id="otp5" oninput="moveToNext(this, 'otp6')">
+                        <input type="text" class="otp-input" maxlength="1" id="otp6" oninput="verifyOTPAuto()">
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-full ripple" onclick="verifyOTPManual()">
+                        Verify OTP
+                    </button>
+
+                    <div class="resend-otp">
+                        <span id="resend-timer">Resend OTP in <strong id="countdown">60</strong>s</span>
+                        <a href="#" class="resend-link disabled" id="resend-link" onclick="resendOTP(event)">Resend
+                            OTP</a>
+                    </div>
+                </div>
+
+                <div class="auth-divider">
+                    <span>OR</span>
+                </div>
+
+                <div class="auth-footer">
+                    <a href="signin.html" class="link">Sign in with Email/Password</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="app.js"></script>
+    <script>
+        let countdownInterval;
+        let currentMobile = '';
+
+        function sendOTP() {
+            const mobileInput = document.getElementById('mobile');
+            const mobile = mobileInput.value.trim();
+
+            // Validate mobile number
+            if (mobile.length !== 10 || !/^[0-9]+$/.test(mobile)) {
+                showNotification('Error', 'Please enter a valid 10-digit mobile number', 'error');
+                return;
+            }
+
+            currentMobile = mobile;
+
+            // Generate and save OTP
+            const otp = generateOTP();
+            saveOTP(mobile, otp);
+
+            // For demo purposes, show OTP in console
+            console.log('OTP for ' + mobile + ': ' + otp);
+            showNotification('Success', `OTP sent to ${mobile}! (Check console for demo OTP)`, 'success');
+
+            // Switch to OTP step
+            document.getElementById('mobile-step').classList.add('hidden');
+            document.getElementById('otp-step').classList.remove('hidden');
+            document.getElementById('display-mobile').textContent = mobile;
+
+            // Start countdown
+            startCountdown();
+
+            // Focus first OTP input
+            document.getElementById('otp1').focus();
+        }
+
+        function moveToNext(current, nextId) {
+            if (current.value.length === 1) {
+                current.classList.add('filled');
+                if (nextId) {
+                    document.getElementById(nextId).focus();
+                }
+            } else {
+                current.classList.remove('filled');
+            }
+        }
+
+        function getEnteredOTP() {
+            let otp = '';
+            for (let i = 1; i <= 6; i++) {
+                otp += document.getElementById('otp' + i).value;
+            }
+            return otp;
+        }
+
+        function verifyOTPAuto() {
+            const otp = getEnteredOTP();
+            if (otp.length === 6) {
+                verifyOTPManual();
+            }
+        }
+
+        function verifyOTPManual() {
+            const otp = getEnteredOTP();
+
+            if (otp.length !== 6) {
+                showNotification('Error', 'Please enter complete 6-digit OTP', 'error');
+                return;
+            }
+
+            const result = verifyOTP(currentMobile, otp);
+
+            if (result.success) {
+                // Find or create user
+                let users = getUsers();
+                let user = users.find(u => u.phone === currentMobile);
+
+                if (!user) {
+                    // Create new user
+                    user = {
+                        id: Date.now(),
+                        name: 'User',
+                        email: '',
+                        phone: currentMobile,
+                        password: '',
+                        addresses: [],
+                        paymentMethods: [],
+                        favorites: [],
+                        createdAt: new Date().toISOString()
+                    };
+                    users.push(user);
+                    localStorage.setItem('users', JSON.stringify(users));
+                }
+
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showNotification('Success', result.message, 'success');
+
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1000);
+            } else {
+                showNotification('Error', result.message, 'error');
+                // Clear OTP inputs
+                for (let i = 1; i <= 6; i++) {
+                    const input = document.getElementById('otp' + i);
+                    input.value = '';
+                    input.classList.remove('filled');
+                }
+                document.getElementById('otp1').focus();
+            }
+        }
+
+        function startCountdown() {
+            let seconds = 60;
+            const countdownEl = document.getElementById('countdown');
+            const resendLink = document.getElementById('resend-link');
+            const resendTimer = document.getElementById('resend-timer');
+
+            resendLink.classList.add('disabled');
+            resendTimer.style.display = 'inline';
+
+            countdownInterval = setInterval(() => {
+                seconds--;
+                countdownEl.textContent = seconds;
+
+                if (seconds <= 0) {
+                    clearInterval(countdownInterval);
+                    resendLink.classList.remove('disabled');
+                    resendTimer.style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        function resendOTP(event) {
+            event.preventDefault();
+
+            const resendLink = document.getElementById('resend-link');
+            if (resendLink.classList.contains('disabled')) {
+                return;
+            }
+
+            // Clear OTP inputs
+            for (let i = 1; i <= 6; i++) {
+                const input = document.getElementById('otp' + i);
+                input.value = '';
+                input.classList.remove('filled');
+            }
+
+            // Generate new OTP
+            const otp = generateOTP();
+            saveOTP(currentMobile, otp);
+
+            console.log('New OTP for ' + currentMobile + ': ' + otp);
+            showNotification('Success', 'New OTP sent! (Check console for demo OTP)', 'success');
+
+            // Restart countdown
+            startCountdown();
+            document.getElementById('otp1').focus();
+        }
+    </script>
+</body>
+
+</html>
